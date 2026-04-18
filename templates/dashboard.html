@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Document Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-brand i {
+            font-size: 1.5rem;
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .navbar button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar button:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .upload-section h2 {
+            margin-bottom: 1.25rem;
+            color: var(--dark);
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .file-input-wrapper {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px dashed var(--primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            background: #f8f9ff;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .file-input:hover {
+            background: #f0f2ff;
+        }
+
+        .upload-btn {
+            padding: 1rem 1.75rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .documents-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .documents-section h2 {
+            margin-bottom: 1.25rem;
+            color: var(--dark);
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 0.875rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .message.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .document-card {
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            transition: var(--transition);
+            background: white;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .document-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .document-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .document-name {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.75rem;
+            word-break: break-word;
+            flex-grow: 1;
+        }
+
+        .document-meta {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 0.875rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-view {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #3ab8dd;
+        }
+
+        .btn-rename {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-rename:hover {
+            background: #e68914;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #e11574;
+        }
+
+        .no-documents {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--gray);
+        }
+
+        .no-documents-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 1.25rem;
+            color: var(--dark);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            margin-bottom: 1.25rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--gray);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .container {
+                margin: 1.5rem auto;
+            }
+            
+            .upload-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .file-input-wrapper {
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .documents-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .modal-content {
+                padding: 1.25rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .upload-section, .documents-section {
+                padding: 1.25rem;
+            }
+            
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .document-actions {
+                justify-content: center;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <i class="fas fa-folder-open"></i>
+                <h1>My Documents</h1>
+            </div>
+            <button onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="message" class="message"></div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="total-documents">0</div>
+                <div class="stat-label">Total Documents</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="storage-used">0 MB</div>
+                <div class="stat-label">Storage Used</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="recent-uploads">0</div>
+                <div class="stat-label">Recent Uploads</div>
+            </div>
+        </div>
+        
+        <div class="upload-section">
+            <h2><i class="fas fa-cloud-upload-alt"></i> Upload New Document</h2>
+            <form method="POST" class="upload-form" onsubmit="handleUpload(event)">
+                <div class="file-input-wrapper">
+                    <input type="file" id="file-input" class="file-input" 
+                           accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" required>
+                </div>
+                <button type="submit" class="upload-btn" id="upload-btn">
+                    <i class="fas fa-upload"></i> Upload
+                </button>
+            </form>
+        </div>
+
+        <div class="documents-section">
+            <h2><i class="fas fa-file-alt"></i> My Documents</h2>
+            <div id="documents-container" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading documents...
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div id="rename-modal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> Rename Document</h3>
+            <input type="text" id="new-name-input" placeholder="Enter new name">
+            <div class="modal-actions">
+                <button class="btn btn-rename" onclick="confirmRename()">
+                    <i class="fas fa-save"></i> Rename
+                </button>
+                <button class="btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+let currentDocId = null;
+
+function showMessage(text, type) {
+    const msg = document.getElementById('message');
+    msg.textContent = text;
+    msg.className = 'message ' + type;
+    msg.style.display = 'block';
+    setTimeout(() => msg.style.display = 'none', 4000);
+}
+
+function getFileIcon(type) {
+    const icons = {
+        'pdf': 'file-pdf',
+        'doc': 'file-word',
+        'docx': 'file-word',
+        'png': 'file-image',
+        'jpg': 'file-image',
+        'jpeg': 'file-image',
+        'gif': 'file-image'
+    };
+    return icons[type?.toLowerCase()] || 'file';
+}
+
+function formatFileSize(bytes) {
+    if (!bytes) return 'Unknown';
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + sizes[i];
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'Unknown';
+    const date = new Date(dateString);
+    return date.toLocaleString();
+}
+
+async function loadDocuments() {
+    try {
+        const res = await fetch('/documents');
+        const documents = await res.json();
+
+        console.log("DOCUMENTS:", documents); // 🔥 DEBUG
+
+        const container = document.getElementById('documents-container');
+
+        // stats
+        document.getElementById('total-documents').textContent = documents.length;
+
+        const totalStorage = documents.reduce((sum, d) => sum + (d.file_size || 0), 0);
+        document.getElementById('storage-used').textContent = formatFileSize(totalStorage);
+
+        document.getElementById('recent-uploads').textContent = documents.length;
+
+        if (!documents || documents.length === 0) {
+            container.className = '';
+            container.innerHTML = `
+                <div class="no-documents">
+                    <div class="no-documents-icon"><i class="fas fa-file"></i></div>
+                    <h3>No documents yet</h3>
+                    <p>Upload your first document</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.className = 'documents-grid';
+
+        container.innerHTML = documents.map(doc => {
+            return `
+            <div class="document-card">
+                <div class="document-icon">
+                    <i class="fas fa-${getFileIcon(doc.file_type)}"></i>
+                </div>
+
+                <div class="document-name">
+                    ${doc.original_name || doc.file_name}
+                </div>
+
+                <div class="document-meta">
+                    <div>Size: ${formatFileSize(doc.file_size)}</div>
+                    <div>Type: ${(doc.file_type || '').toUpperCase()}</div>
+                    <div>Date: ${formatDate(doc.uploaded_at)}</div>
+                </div>
+
+                <div class="document-actions">
+                    <button class="btn btn-view" onclick="viewDocument('${doc.s3_url}')">
+                        View
+                    </button>
+
+                    <button class="btn btn-rename" onclick="openRenameModal(${doc.id}, '${doc.original_name || ''}')">
+                        Rename
+                    </button>
+
+                    <button class="btn btn-delete" onclick="deleteDocument(${doc.id})">
+                        Delete
+                    </button>
+                </div>
+            </div>
+            `;
+        }).join('');
+
+    } catch (err) {
+        console.error(err);
+        showMessage('Error loading documents', 'error');
+    }
+}
+
+async function handleUpload(e) {
+    e.preventDefault();
+
+    const fileInput = document.getElementById('file-input');
+    const file = fileInput.files[0];
+    const btn = document.getElementById('upload-btn');
+
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    btn.disabled = true;
+    btn.innerHTML = "Uploading...";
+
+    try {
+        const res = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            showMessage("Upload success ✅", "success");
+            fileInput.value = "";
+            loadDocuments();
+        } else {
+            showMessage(data.error || "Upload failed", "error");
+        }
+
+    } catch {
+        showMessage("Network error", "error");
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = "Upload";
+}
+
+function viewDocument(url) {
+    window.open(url, '_blank');
+}
+
+function openRenameModal(id, name) {
+    currentDocId = id;
+    document.getElementById('new-name-input').value = name;
+    document.getElementById('rename-modal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('rename-modal').classList.remove('active');
+}
+
+async function confirmRename() {
+    const newName = document.getElementById('new-name-input').value;
+
+    if (!newName) return;
+
+    await fetch(`/update/${currentDocId}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({new_name: newName})
+    });
+
+    closeModal();
+    loadDocuments();
+}
+
+async function deleteDocument(id) {
+    if (!confirm("Delete this file?")) return;
+
+    await fetch(`/delete/${id}`, {method: 'DELETE'});
+    loadDocuments();
+}
+
+function logout() {
+    window.location.href = '/logout';
+}
+
+document.addEventListener('DOMContentLoaded', loadDocuments);
+</script>
+</body>
+</html>
